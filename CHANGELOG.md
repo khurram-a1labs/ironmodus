@@ -1,5 +1,12 @@
 # Change log, December 17, 2026
 
+## Dashboard update, December 30, 2026
+
+- **From claude.ai:** `ironmodus-admin-dashboard/index.html` and `dashboard.html` now match the claude.ai page https://claude.ai/artifact/6QrLngfpUo5kMuSJdwemwo as of December 30. `teton-range.jpg` is unchanged.
+- **New in the dashboard:** Duplicate application. Each row in the Applications list gets a Duplicate button, and a confirm dialog shows what is copied and what starts fresh. There's also a new Prototype guide walkthrough and screens 71 and 72. The sign-in page has a small change to its email field.
+- **Unchanged:** the hub page, whose dashboard preview still matches the first screen, plus the Customer Journey, the Landing Page and comments.
+- **Re-tested:** 24 of 24 project checks, plus Duplicate (opening the dialog, confirming, the new row and its message) with no script errors.
+
 ## Dashboard update and GitHub layout, December 29, 2026
 
 - **New dashboard:** the single dashboard file is replaced by the version sent on December 29. Its sign-in page, dashboard and sign-in picture sit together in `ironmodus-admin-dashboard/`, unchanged from the zip. The zip's own README is replaced by this project's README.md.

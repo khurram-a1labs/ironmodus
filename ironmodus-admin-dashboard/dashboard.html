@@ -430,6 +430,17 @@ html.lock,html.lock body{overflow:hidden}
 .jump-t{display:flex;align-items:center;gap:8px;width:100%;padding:12px;margin-top:8px;border-top:1px solid var(--border);font-size:13px;font-weight:600;color:var(--text);text-align:left}
 tr.hl>td{background:var(--orange-tint)}
 @media (max-width:640px){.coach,.coach.alt{left:12px;right:12px;bottom:12px;width:auto}.fab.busy{display:none}.pmenu{position:fixed;left:12px;right:12px;top:72px;width:auto}}
+
+/* ---- Duplicate application ---- */
+.dupgrid{gap:12px}
+.dupbox{border:1px solid var(--border);border-radius:var(--r-md);padding:12px 14px;display:flex;flex-direction:column;gap:8px;background:var(--bg-panel)}
+.dupbox ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.dupbox .i{color:var(--text-muted);flex:none}
+.tbl th.actc,.tbl td.actc{position:sticky;right:0;z-index:1;background:#fff;padding-left:16px;box-shadow:-10px 0 10px -10px rgba(16,24,40,.18)}
+.tbl tr.click:hover>td.actc{background:var(--bg-hover)}
+.tbl tr.hl>td.actc{background:var(--orange-tint)}
+.dupbtn{flex:none}
+@media (max-width:1100px){.dupbtn .dl{display:none}.dupbtn{width:36px;padding:0}}
 @media (max-width:1200px){
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .dbody{grid-template-columns:minmax(0,1fr)}
@@ -953,9 +964,9 @@ function renderDealList(all){
     table=S.q?empty('search',`No applications match “${esc(S.q)}”`,'Try a company name, a deal ID like E-24051, a make or model, or a sales rep’s name.',B('Clear search',{t:'sec',icon:'x',act:'clearSearch'}))
       :empty('inbox','No applications here',`Nothing is in “${FL[S.stageF]}” right now.`,B('Show all applications',{t:'sec',act:'stageF',attrs:'data-v="all"'}));
   } else {
-    const H=isFI()?['Customer','Dealer · came from','Equipment','<span class="r">Amount</span>','Stage · updated','Best lender match '+`<span title="Top match from the lender stack" style="display:inline-block;vertical-align:-3px">${ic('help-circle',14)}</span>`,'F&amp;I']
+    const H=isFI()?['Customer','Dealer · came from','Equipment','<span class="r">Amount</span>','Stage · updated','Best lender match '+`<span title="Top match from the lender stack" style="display:inline-block;vertical-align:-3px">${ic('help-circle',14)}</span>`,'F&amp;I','<span class="sr">Actions</span>']
       :['Customer','Equipment','<span class="r">Amount</span>','Status · updated','Next action',isMgr()?'Sales rep · F&amp;I':'F&amp;I'];
-    table=`<div style="overflow-x:auto"><table class="tbl"><thead><tr>${H.map((h,i)=>`<th ${h.includes('class="r"')?'class="r"':''}>${h.replace('<span class="r">','').replace('</span>','')}</th>`).join('')}</tr></thead><tbody>${rows.map(d=>dealRow(d)).join('')}</tbody></table></div>`;
+    table=`<div style="overflow-x:auto"><table class="tbl"><thead><tr>${H.map((h,i)=>`<th ${h.includes('class="r"')?'class="r"':h.includes('class="sr"')?'class="actc"':''}>${h.replace('<span class="r">','').replace('</span>','')}</th>`).join('')}</tr></thead><tbody>${rows.map(d=>dealRow(d)).join('')}</tbody></table></div>`;
   }
   const card=`<div class="card">${ctop(listTitle,`${rows.length} application${rows.length===1?'':'s'} · ${money(sum(rows))}`,S.q?'search':'file-text',filters)}${S.q?`<div class="row g8 x13 c2">Showing results for “<b class="w6" style="color:var(--text)">${esc(S.q)}</b>” across all stages ${B('Clear',{t:'lnk',s:1,act:'clearSearch'})}</div>`:ftabs}${table}${foot(isFI()?'Building icon = commercial customer, person icon = consumer. Sales rep, credit and full equipment details are on the deal page.':repCrmNote()+'Credit scores, IDs, bank details and financing documents stay with IronModus Finance.')}</div>`;
   return banner+section('Pipeline',pipeNote,kpis)+section(isFI()?'Applications':isMgr()?'Team deals':'My deals','Open a row to see the full application',card);
@@ -967,7 +978,7 @@ function dealRow(d){
   const P=partnerOf(d);
   if(isFI()){const best=matchesFor(d)[0];
     const bl=best&&best.verdict!=='no'?`<span class="row g8 w5"><span class="ldot" style="background:var(--${best.verdict==='yes'?'ok-bar':'warn-bar'})"></span>${esc(best.L.name)}</span>`:`<span class="row g8 w5"><span class="ldot" style="background:var(--bad-fg)"></span>No match</span>`;
-    return `<tr class="click${S.highlight===d.id?' hl':''}" data-act="open" data-id="${d.id}"><td>${custCell(d)}</td><td>${pchip(d.partner)}<div class="t2">${d.quote?'Quote '+esc(d.quote.id):esc(d.how)}</div></td><td>${eqCell(d)}</td><td class="r num w6 x14">${money(d.amount)}</td><td>${stagePill(d.stage)}<div class="t2" style="margin-top:6px">${ago(d.updated)}</div></td><td>${bl}</td><td>${d.fi?personCell(USERS[d.fi]):B('Claim',{t:'sec',s:1,icon:'user-plus',act:'claim',attrs:`data-id="${d.id}"`})}</td></tr>`;}
+    return `<tr class="click${S.highlight===d.id?' hl':''}" data-act="open" data-id="${d.id}"><td>${custCell(d)}</td><td>${pchip(d.partner)}<div class="t2">${d.quote?'Quote '+esc(d.quote.id):esc(d.how)}</div></td><td>${eqCell(d)}</td><td class="r num w6 x14">${money(d.amount)}</td><td>${stagePill(d.stage)}<div class="t2" style="margin-top:6px">${ago(d.updated)}</div></td><td>${bl}</td><td>${d.fi?personCell(USERS[d.fi]):B('Claim',{t:'sec',s:1,icon:'user-plus',act:'claim',attrs:`data-id="${d.id}"`})}</td><td class="r actc"><button type="button" class="btn sec s dupbtn" data-act="dupOpen" data-id="${d.id}" aria-label="Duplicate ${esc(d.app.company)}, ${d.id}" title="Duplicate this application">${ic('copy',14)}<span class="dl">Duplicate</span></button></td></tr>`;}
   const na=nextAction(d);
   return `<tr class="click${S.highlight===d.id?' hl':''}" data-act="open" data-id="${d.id}"><td>${custCell(d)}</td><td>${eqCell(d)}</td><td class="r num w6 x14">${money(d.amount)}</td><td>${repPill(d)}<div class="t2" style="margin-top:6px">${ago(d.updated)}</div></td><td style="min-width:200px;max-width:260px"><div class="x12 w6">${na[0]==='Finance'?'IronModus Finance':na[0]}</div><div class="t2">${esc(na[1])}</div></td>${isMgr()?`<td><div class="row g8" style="white-space:nowrap">${av(USERS[d.rep])}<div><div class="w5">${esc(USERS[d.rep].name)}</div><div class="t2">F&amp;I: ${d.fi?esc(USERS[d.fi].name):'Unassigned'}</div></div></div></td>`:`<td>${personCell(USERS[d.fi])}</td>`}</tr>`;
 }
@@ -996,7 +1007,7 @@ function renderDeal(){
   const stageCtl=isFI()?`${d.fi?'':B('Claim',{t:'sec',icon:'user-plus',act:'claim',attrs:`data-id="${d.id}"`})}<label class="dd">${ic('trending-up',16)}<span class="x13 c2">Stage</span><select id="stageSel" aria-label="Change stage">${STAGES.map(s=>`<option value="${s[0]}" data-tone="${STONE[s[0]]||''}" ${s[0]===d.stage?'selected':''}>${s[1]}</option>`).join('')}</select>${ic('chevron-down',16)}</label>`:'';
   return `<div class="row g8">${B('Back to '+listName,{t:'lnk',s:1,icon:'arrow-left',act:'nav',attrs:'data-v="apps"'})}</div>
   <div class="dhead"><div class="row top g24"><div class="grow col g6"><div class="x12 w5 cm">${d.id} · ${a.type} financing${isFI()?' · via '+esc(partnerOf(d).name):''}</div><h1 class="t-page">${esc(a.company)}</h1>
-    <div class="meta"><span>${ic('forklift',16)}${esc(d.eq.make)} ${esc(d.eq.model)} · ${d.eq.year} ${d.eq.cond}</span><span class="num">${ic('banknote',16)}${money(d.amount)} · ${d.term} mo</span><span>${ic('user',16)}Rep: ${esc(USERS[d.rep]?.name||'—')}${isFI()?repViaTag(d):''}</span><span>${ic('user-check',16)}F&amp;I: ${d.fi?esc(USERS[d.fi].name)+(isRep()?' · IronModus Finance':''):'Unassigned'}${isFI()?(d.fi?B('Reassign',{t:'lnk',s:1,icon:'users',act:'reassign',attrs:`data-id="${d.id}"`}):B('Assign',{t:'lnk',s:1,icon:'user-plus',act:'claim',attrs:`data-id="${d.id}"`})):''}</span>${crmShown(d)?`<span>${ic('link',16)}${esc(d.crm)}</span>`:''}</div></div>
+    <div class="meta"><span>${ic('forklift',16)}${esc(d.eq.make)} ${esc(d.eq.model)} · ${d.eq.year} ${d.eq.cond}</span><span class="num">${ic('banknote',16)}${money(d.amount)} · ${d.term} mo</span><span>${ic('user',16)}Rep: ${esc(USERS[d.rep]?.name||'—')}${isFI()?repViaTag(d):''}</span><span>${ic('user-check',16)}F&amp;I: ${d.fi?esc(USERS[d.fi].name)+(isRep()?' · IronModus Finance':''):'Unassigned'}${isFI()?(d.fi?B('Reassign',{t:'lnk',s:1,icon:'users',act:'reassign',attrs:`data-id="${d.id}"`}):B('Assign',{t:'lnk',s:1,icon:'user-plus',act:'claim',attrs:`data-id="${d.id}"`})):''}</span>${crmShown(d)?`<span>${ic('link',16)}${esc(d.crm)}</span>`:''}${isFI()&&d.dupOf?`<span>${ic('copy',16)}Copy of ${B(d.dupOf,{t:'lnk',s:1,act:'open',attrs:`data-id="${d.dupOf}"`})}</span>`:''}</div></div>
     <div class="row g8">${isRep()?repPill(d):stagePill(d.stage)}${stageCtl}</div></div>
     ${closed?`<div class="note-box">${ic('info',16)}<span>This deal is closed: <b>${ST[d.stage].label}</b>. ${isFI()?'Change the stage to reopen it.':''}</span></div>`:`<div class="rail" aria-label="Deal stage: ${ST[d.stage].label}">${RAIL.map((k,i)=>`<div class="s ${i<idx?'done':i===idx?'cur':''}"><div class="bar"></div>${ST[k].label}</div>`).join('')}</div>`}</div>
   ${isFI()?nextStepCard(d):''}
@@ -1440,6 +1451,7 @@ function renderDealers(){const admin=isAdmin();
 
 /* ---------- new modals ---------- */
 function overlay2(M){
+  if(M.t==='dup') return dupDialog(M);
   if(M.t==='claim'){const d=DEALS.find(x=>x.id===M.id); const to=S.claimTo||S.me;
     return modalWrap(mhead('user-plus','blue',`Claim ${d.id}`,'Anyone on the finance team can claim a new application or assign it to a teammate. Milestone emails and lender submissions come from that person’s address.')
      +dealSummary(d)+`<div class="col g8"><div class="lbl">Assign to</div><div class="grid2" style="gap:8px">${finTeam().map(u=>personOpt(u,to===u.id,'claimTo')).join('')}</div></div>
@@ -1928,7 +1940,14 @@ const TOURS=[
   {title:'Fix it',body:'Set it back to <b>38</b> so the total is 100%.',target:'#ed-owners-1-pct',go:()=>{toDeal('E-24051','overview')(); if(!S.edit) startEdit(dl('E-24051'))},done:()=>S.edit&&ownersTotal(S.edit.draft)<=100},
   {title:'Save',body:'Click <b>Save changes</b>.',next:'Each change is added to the edit history.',target:'.editbar [data-act="editSave"]',go:()=>{toDeal('E-24051','overview')(); if(!S.edit) startEdit(dl('E-24051'))},done:()=>!S.edit&&dl('E-24051').history.length>S.tour.base.hist},
   {title:'See the history',body:'Open the <b>Activity</b> tab.',target:'.ft[data-v="activity"]',go:toDeal('E-24051','overview'),done:()=>S.tab==='activity'},
-  {title:'Who changed what',body:'Every change shows who, when, and the old and new value. SSN, date of birth and Tax ID stay masked.',target:'.hist',go:toDeal('E-24051','activity'),final:true,nextTour:'reassign'}]},
+  {title:'Who changed what',body:'Every change shows who, when, and the old and new value. SSN, date of birth and Tax ID stay masked.',target:'.hist',go:toDeal('E-24051','activity'),final:true,nextTour:'dup'}]},
+ {id:'dup',icon:'copy',title:'Duplicate an application',who:'Peter · Finance Admin',start:()=>asRole('peter'),steps:[
+  {title:'Duplicate it',body:'Ridgeline Builders is buying a second machine and needs a separate application for another bank. Click <b>Duplicate</b> on its row.',next:'You confirm before anything is copied.',
+   target:'tr[data-id="E-24051"] [data-act="dupOpen"]',go:()=>{S.view='apps'; S.listTab='deals'; S.stageF='open'; S.q=''; S.modal=null},done:()=>S.modal?.t==='dup'||DEALS.some(x=>x.dupOf==='E-24051')},
+  {title:'Confirm',body:'Check what is copied and what starts fresh, then click <b>Confirm Duplicate</b>.',next:'The new application appears in the list.',
+   target:'.modal [data-act="dupGo"]',go:()=>{S.view='apps'; S.modal={t:'dup',id:'E-24051'}},done:()=>DEALS.some(x=>x.dupOf==='E-24051')},
+  {title:'The copy is in the list',body:'It has its own number, is assigned to you and starts at In Review. Open it, change the equipment with <b>Edit application</b> if needed, then pick a different lender.',
+   target:'#main tr.hl .cust',final:true,nextTour:'reassign'}]},
  {id:'reassign',icon:'users',title:'Reassign a deal',who:'Peter · Finance Admin',start:()=>asRole('peter',{view:'deal',dealId:'E-24051',tab:'overview'}),steps:[
   {title:'Reassign',body:'Click <b>Reassign</b> next to the F&amp;I name.',target:'.dhead [data-act="reassign"]',go:toDeal('E-24051','overview'),done:()=>S.modal?.t==='reassign'||dl('E-24051').fi!=='brooke'},
   {title:'Pick a teammate',body:'Choose <b>Jamie Cole</b>. The current owner is marked, and there’s no unassign.',target:'.modal .opt[data-v="jamie"]',go:()=>{toDeal('E-24051','overview')(); S.modal={t:'reassign',id:'E-24051'}},done:()=>S.reassignTo==='jamie'||dl('E-24051').fi==='jamie'},
@@ -2039,6 +2058,26 @@ Object.assign(S,{toursDone:{},jumpOpen:false,pmenu:false,welcome:false,tour:null
 document.addEventListener('click',e=>{if(S.pmenu&&!e.target.closest('.pwrap')&&!e.target.closest('[data-act]')){S.pmenu=false; render()}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.pmenu){e.stopPropagation(); S.pmenu=false; render(); const b=$('.profile'); if(b) b.focus()}
   if(S.pmenu&&(e.key==='ArrowDown'||e.key==='ArrowUp')){const it=[...document.querySelectorAll('.pmenu .pm-item')]; if(!it.length) return; e.preventDefault(); const k=it.indexOf(document.activeElement); it[(k+(e.key==='ArrowDown'?1:-1)+it.length)%it.length].focus()}},true);
+/* ================= DUPLICATE APPLICATION · Dec 30 =================
+   Finance can copy an application from the Applications list, for example when a customer buys
+   several machines and needs a separate application for each bank. Asks first; copies nothing until confirmed. */
+function dupDialog(M){const d=DEALS.find(x=>x.id===M.id); if(!d) return '';
+  const li=a=>a.map(x=>`<li class="row g8">${ic(x[0],14)}<span>${x[1]}</span></li>`).join('');
+  return modalWrap(mhead('copy','blue','Duplicate Application?','Are you sure you want to duplicate this application? A new application will be created using the existing application details.')
+   +dealSummary(d)
+   +`<div class="grid2 dupgrid"><div class="dupbox"><div class="x12 w6 c2">Copied to the new application</div><ul>${li([['user','Customer contact'],['building',d.app.type==='Commercial'?'Company and owners':'Applicant details'],['forklift','Equipment'],['banknote','Amount, term and down payment'],['store','Dealer and sales rep']])}</ul></div>
+     <div class="dupbox"><div class="x12 w6 c2">Starts fresh</div><ul>${li([['landmark','Lender submissions'],['file-text','Documents'],['sticky-note','Notes and chat'],['history','Edit history']])}</ul></div></div>
+    <div class="note-box">${ic('info',16)}<span>The copy gets its own application number, is assigned to you and starts at In Review, ready for a different lender. Change the equipment with Edit application if it’s for another machine.</span></div>
+    <div class="mfoot">${B('Cancel',{t:'sec',act:'closeOv'})}${B('Confirm Duplicate',{t:'pri',icon:'copy',act:'dupGo'})}</div>`)}
+Object.assign(A_NEW,{
+  dupOpen:el=>{S.modal={t:'dup',id:el.dataset.id}},
+  dupGo:()=>{const src=DEALS.find(x=>x.id===(S.modal&&S.modal.id)); if(!src){closeOv(); return}
+    const id='E-'+(Math.max(...DEALS.map(x=>+x.id.slice(2)))+1), now=nowD(), d=structuredClone(src);
+    Object.assign(d,{id,stage:'IN_REVIEW',fi:S.me,created:now,updated:now,subs:[],docs:[],notes:[],chat:[],history:[],editedAfterSubmit:null,crm:null,dupOf:src.id});
+    DEALS.unshift(d); logAct(S.me,id,`Duplicated from ${src.id}`); logAct(S.me,src.id,`Duplicated as ${id}`);
+    closeOv(); S.highlight=id; S.listTab='deals'; S.forceEmpty=false; if(!GROUPS[S.stageF]||!GROUPS[S.stageF].includes('IN_REVIEW')) S.stageF='open';
+    toast('Application duplicated successfully.')},
+});
 /* ================= SCREENS INDEX (prototype navigation) ================= */
 const base={modal:null,drawer:null,forceEmpty:false,q:'',stageF:'open',mine:false,partnerF:'all',listTab:'deals',tab:'overview',dealId:null,actWho:'all',actPartner:'all',vErr:'',claimTo:null,edit:null,auth:null,reassignTo:null,umTab:'team',umQ:'',umDealer:'all',pmenu:false,applyDone:null,highlight:null};
 function asRole(id,extra){Object.assign(S,base,{authForm:{},authErr:{},me:id,view:'apps',applyStep:0,applyType:'Commercial',eqEdit:{},ein:'',einReason:'',einOther:'',einErr:''},extra||{})}
@@ -2070,7 +2109,9 @@ const SCREENS=[
   ['23','Activity log',()=>asRole('peter',{view:'activity'})],
   ['24','Settings — email, templates, connections',()=>asRole('peter',{view:'settings'})],
   ['40','Deal — approved: invoice request & submissions',dealAs('peter','E-24041','overview')],
-  ['41','Deal — white-label dealer, unassigned',dealAs('peter','E-24048','overview')]]],
+  ['41','Deal — white-label dealer, unassigned',dealAs('peter','E-24048','overview')],
+  ['71','Duplicate application — confirm',()=>asRole('peter',{modal:{t:'dup',id:'E-24051'}})],
+  ['72','Application duplicated',()=>{asRole('peter',{modal:{t:'dup',id:'E-24051'}}); A.dupGo()}]]],
  ['Edit application · Peter',[
   ['43','Edit application — editing',editAs('peter','E-24051')],
   ['44','Edit — error: ownership over 100%',editAs('peter','E-24051',ed=>{ed.draft.owners.push({k:null,name:'Mark Brandt',pct:'15',phone:'(512) 555-0162',email:'mark@ridgelinebuilds.com',ssn:'',dob:''}); ed.tried=true})],
